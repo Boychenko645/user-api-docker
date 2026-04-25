@@ -41,6 +41,6 @@ services:
 volumes:
   pgdata:
 
-  networks:
+networks:
   lab_net:
     driver: bridge
