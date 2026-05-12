@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-writer-pod
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          i=1;
+          while true;
+          do
+            echo "$(date) HostPath log message number $i from writer pod" >> /host-logs/app.log;
+            echo "Written message number $i to /host-logs/app.log";
+            i=$((i+1));
+            sleep 5;
+          done
+      volumeMounts:
+        - name: hostpath-logs
+          mountPath: /host-logs
+  volumes:
+    - name: hostpath-logs
+      hostPath:
+        path: /data/hostpath-logs
+        type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-reader-pod
+spec:
+  containers:
+    - name: reader
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          touch /host-logs/app.log;
+          tail -f /host-logs/app.log
+      volumeMounts:
+        - name: hostpath-logs
+          mountPath: /host-logs
+  volumes:
+    - name: hostpath-logs
+      hostPath:
+        path: /data/hostpath-logs
+        type: DirectoryOrCreate

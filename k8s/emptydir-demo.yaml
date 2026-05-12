@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-demo-pod
+spec:
+  containers:
+    - name: log-writer
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          i=1;
+          while true;
+          do
+            echo "$(date) Log message number $i from log-writer" >> /shared-logs/app.log;
+            i=$((i+1));
+            sleep 5;
+          done
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /shared-logs
+
+    - name: log-reader
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          touch /shared-logs/app.log;
+          tail -f /shared-logs/app.log
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /shared-logs
+
+  volumes:
+    - name: shared-logs
+      emptyDir: {}
